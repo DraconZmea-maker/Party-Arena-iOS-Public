@@ -1,0 +1,39 @@
+name: Build unsigned iPhone IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          xcodebuild -version
+          curl -fsSL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+          echo '4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  /tmp/xcodegen.zip' | shasum -a 256 -c -
+          unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen
+          XCODEGEN_BIN=$(find /tmp/xcodegen -type f -name xcodegen | head -1)
+          test -n "$XCODEGEN_BIN"
+          chmod +x "$XCODEGEN_BIN"
+          "$XCODEGEN_BIN" generate
+      - name: Build for arm64 iPhone
+        run: |
+          xcodebuild -project PartyArena.xcodeproj -scheme PartyArena -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build
+      - name: Package and verify
+        run: |
+          mkdir -p dist/Payload
+          cp -R build/Build/Products/Release-iphoneos/PartyArena.app dist/Payload/
+          test -f dist/Payload/PartyArena.app/Info.plist
+          file dist/Payload/PartyArena.app/PartyArena | grep arm64
+          cd dist
+          zip -qr PartyArena.ipa Payload
+          zip -q PartyArena-IPA.zip PartyArena.ipa
+          unzip -t PartyArena.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PartyArena-IPA
+          path: dist/PartyArena-IPA.zip
+          if-no-files-found: error
