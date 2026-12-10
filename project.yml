@@ -1,0 +1,22 @@
+name: PartyArena
+options:
+  bundleIdPrefix: com.draconzmea
+  deploymentTarget:
+    iOS: '16.0'
+settings:
+  base:
+    SWIFT_VERSION: 5.0
+    TARGETED_DEVICE_FAMILY: '1'
+    IPHONEOS_DEPLOYMENT_TARGET: '16.0'
+    CODE_SIGNING_ALLOWED: NO
+    SUPPORTS_MACCATALYST: NO
+targets:
+  PartyArena:
+    type: application
+    platform: iOS
+    sources: [PartyArena/Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.draconzmea.partyarena
+        INFOPLIST_FILE: PartyArena/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: ''
