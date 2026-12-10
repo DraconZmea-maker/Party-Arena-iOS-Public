@@ -30,10 +30,9 @@ jobs:
           file dist/Payload/PartyArena.app/PartyArena | grep arm64
           cd dist
           zip -qr PartyArena.ipa Payload
-          zip -q PartyArena-IPA.zip PartyArena.ipa
           unzip -t PartyArena.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: PartyArena-IPA
-          path: dist/PartyArena-IPA.zip
+          path: dist/PartyArena.ipa
           if-no-files-found: error
